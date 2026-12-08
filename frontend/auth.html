@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FOOTBALL HUB — Авторизація</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/auth.js" defer></script>
 </head>
 <body>
   <header id="main-header">
@@ -27,25 +28,41 @@
   <main class="container">
     <section class="card" style="max-width: 520px; margin: 32px auto;" aria-labelledby="auth-heading">
       <h1 id="auth-heading">Вхід до кабінету вболівальника</h1>
-      <form id="auth-form" action="#" method="post">
+
+      <form id="auth-form" action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="auth-mode">Дія</label>
+          <select id="auth-mode" name="mode">
+            <option value="login">Вхід за логіном та паролем</option>
+            <option value="leagueInfo">Перевірити обраний турнір</option>
+            <option value="demo">Демо-вхід (гостьовий)</option>
+          </select>
+        </div>
+
         <div class="form-group">
           <label for="login-email">Email (логін)</label>
-          <input type="email" id="login-email" name="email" required placeholder="user@footballhub.ua">
+          <input type="email" id="login-email" name="email" placeholder="nazar@footballhub.ua">
+          <div id="email-hint" class="field-hint" aria-live="polite"></div>
         </div>
+
         <div class="form-group">
           <label for="login-password">Пароль</label>
-          <input type="password" id="login-password" name="password" required placeholder="Введіть пароль">
+          <input type="password" id="login-password" name="password" placeholder="Введіть пароль">
         </div>
+
         <div class="form-group">
           <label for="fav-league">Улюблений турнір</label>
           <select id="fav-league" name="league">
-            <option value="ucl">Ліга чемпіонів УЄФА</option>
-            <option value="epl">Англійська Прем'єр-ліга</option>
-            <option value="upl">Українська Прем'єр-ліга</option>
+            <option value="Ліга чемпіонів УЄФА">Ліга чемпіонів УЄФА</option>
+            <option value="Англійська Прем'єр-ліга">Англійська Прем'єр-ліга</option>
+            <option value="Українська Прем'єр-ліга">Українська Прем'єр-ліга</option>
           </select>
         </div>
-        <button type="submit" class="btn-primary">Увійти</button>
+
+        <button type="submit" id="auth-submit-btn" class="btn-primary">Виконати</button>
       </form>
+
+      <div id="auth-feedback" class="feedback-box" role="status" aria-live="polite"></div>
     </section>
   </main>
 

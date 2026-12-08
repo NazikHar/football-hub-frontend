@@ -302,3 +302,52 @@ img[usemap] {
     margin: 0 0 12px 0;
   }
 }
+
+/* Стилі для підказок та результатів валідації (Лаб 3) */
+.field-hint {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  min-height: 1.2em;
+}
+
+.hint-error {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.hint-ok {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+input.input-invalid {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+input.input-valid {
+  border-color: #16a34a;
+  background-color: #f0fdf4;
+}
+
+.feedback-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  display: none;
+}
+
+.feedback-box.feedback-error {
+  display: block;
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.feedback-box.feedback-success {
+  display: block;
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
