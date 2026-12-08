@@ -1,0 +1,77 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FOOTBALL HUB REST API",
+    "version": "1.0.0",
+    "description": "Мінімалістичне REST API для Лабораторної роботи №6"
+  },
+  "paths": {
+    "/api/matches": {
+      "get": {
+        "summary": "Отримати список матчів (JSON)",
+        "responses": { "200": { "description": "Успішна відповідь зі списком матчів" } }
+      }
+    },
+    "/api/matches/summary": {
+      "get": {
+        "summary": "Отримати текстове зведення матчів (text/plain)",
+        "responses": { "200": { "description": "Текстовий звіт" } }
+      }
+    },
+    "/api/comments": {
+      "get": {
+        "summary": "Отримати коментарі порціями (JSON)",
+        "parameters": [
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 3 } }
+        ],
+        "responses": { "200": { "description": "Порція коментарів" } }
+      },
+      "post": {
+        "summary": "Додати новий коментар",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "author": { "type": "string" },
+                  "text": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Коментар додано" } }
+      }
+    },
+    "/api/comments/html": {
+      "get": {
+        "summary": "Отримати коментарі як фрагмент HTML-розмітки",
+        "responses": { "200": { "description": "HTML-фрагмент" } }
+      }
+    },
+    "/api/votes": {
+      "get": {
+        "summary": "Отримати результати голосування (JSON)",
+        "responses": { "200": { "description": "Поточні голоси" } }
+      },
+      "post": {
+        "summary": "Проголосувати за гравця",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "player": { "type": "string", "example": "Гравець А" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Голос зараховано" } }
+      }
+    }
+  }
+}

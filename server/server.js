@@ -1,10 +1,17 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const bcrypt = require("bcryptjs");
+const cors = require("cors");
+const swaggerUi = require("swagger-ui-express");
 const fs = require("fs");
 const path = require("path");
 const React = require("react");
 const { renderToString } = require("react-dom/server");
+
+const swaggerDocument = require("./swagger.json");
+const matchesApi = require("./routes/matches");
+const commentsApi = require("./routes/comments");
+const votesApi = require("./routes/votes");
 
 const app = express();
 const PORT = 3000;
@@ -12,8 +19,8 @@ const PORT = 3000;
 const DATA_DIR = path.join(__dirname, "data");
 const COMMENTS_FILE = path.join(DATA_DIR, "comments.txt");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
+const CLIENT_DIST = path.join(__dirname, "../client/dist");
 
-// Ініціалізуємо папку data та стартові файли, якщо їх ще немає
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(COMMENTS_FILE)) {
   fs.writeFileSync(
@@ -34,18 +41,38 @@ if (!fs.existsSync(USERS_FILE)) {
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
-app.get("/matches.html", (req, res) => res.redirect("/matches"));
-app.get("/auth.html", (req, res) => res.redirect("/auth"));
+app.use(cors());
 
-app.use(express.static(path.join(__dirname, "../frontend")));
-
-// Визначаємо тему: з cookie або автоматично за часом доби (20:00–07:00)
 function isNightMode(req) {
   if (req.cookies.fh_theme === "dark") return true;
   if (req.cookies.fh_theme === "light") return false;
   const hour = new Date().getHours();
   return hour >= 20 || hour < 7;
 }
+
+// REST API, Auth/Theme API та Swagger
+app.use("/api/matches", matchesApi);
+app.use("/api/comments", commentsApi);
+app.use("/api/votes", votesApi);
+
+app.get("/api/auth/me", (req, res) => {
+  res.json({
+    user: req.cookies.fh_user || null,
+    theme: isNightMode(req) ? "dark" : "light"
+  });
+});
+
+app.post("/api/theme", (req, res) => {
+  const nextTheme = req.body.theme === "dark" ? "dark" : "light";
+  res.cookie("fh_theme", nextTheme, { maxAge: 7 * 24 * 60 * 60 * 1000 });
+  res.json({ theme: nextTheme });
+});
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
+// Статика для SSR-сторінок та зібраного React-додатка
+app.use("/css", express.static(path.join(__dirname, "../frontend/css")));
+app.use(express.static(CLIENT_DIST));
 
 function readUsers() {
   return JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
@@ -64,7 +91,6 @@ function readComments() {
   });
 }
 
-// Допоміжна функція: збирає HTML-сторінку з React-контенту (SSR)
 function renderPage({ title, activeNav, req, reactContent }) {
   const night = isNightMode(req);
   const currentUser = req.cookies.fh_user || null;
@@ -76,32 +102,24 @@ function renderPage({ title, activeNav, req, reactContent }) {
     h(
       "div",
       { className: "header-inner" },
-      h(
-        "a",
-        { href: "/index.html", className: "brand" },
-        h("img", { src: "/img/logo.svg", alt: "FOOTBALL HUB", width: 36, height: 36 }),
-        h("span", null, "FOOTBALL HUB")
-      ),
+      h("a", { href: "/", className: "brand" }, h("span", null, "⚽ FOOTBALL HUB")),
       h(
         "nav",
         { "aria-label": "Головна навігація" },
         h(
           "ul",
           { className: "nav-list" },
-          h("li", null, h("a", { href: "/index.html" }, "Головна")),
-          h(
-            "li",
-            null,
-            h("a", { href: "/matches", "aria-current": activeNav === "matches" ? "page" : undefined }, "Матчі (SSR)")
-          ),
-          h("li", null, h("a", { href: "/tournaments.html" }, "Турніри")),
+          h("li", null, h("a", { href: "/" }, "Головна")),
+          h("li", null, h("a", { href: "/matches" }, "Матчі та API")),
+          h("li", null, h("a", { href: "/tournaments" }, "Турніри")),
+          h("li", null, h("a", { href: "/weather" }, "Погода (Лаб 4)")),
           h(
             "li",
             null,
             h(
               "a",
               { href: "/auth", "aria-current": activeNav === "auth" ? "page" : undefined },
-              currentUser ? `Кабінет (${currentUser})` : "Увійти (SSR)"
+              currentUser ? `Кабінет (${currentUser})` : "Увійти"
             )
           )
         )
@@ -125,7 +143,7 @@ function renderPage({ title, activeNav, req, reactContent }) {
       null,
       headerEl,
       h("main", { className: "container", style: { marginTop: "24px" } }, reactContent),
-      h("footer", { id: "main-footer" }, h("p", null, "© 2026 FOOTBALL HUB • SSR Node.js + React"))
+      h("footer", { id: "main-footer" }, h("p", null, "© 2026 FOOTBALL HUB"))
     )
   );
 
@@ -143,103 +161,52 @@ function renderPage({ title, activeNav, req, reactContent }) {
 </html>`;
 }
 
-// Перемикач теми в cookie
 app.post("/theme", (req, res) => {
   const nextTheme = req.body.nextTheme === "dark" ? "dark" : "light";
   res.cookie("fh_theme", nextTheme, { maxAge: 7 * 24 * 60 * 60 * 1000 });
-  res.redirect(req.get("Referer") || "/matches");
+  res.redirect(req.get("Referer") || "/auth");
 });
 
-// СТОРІНКА 1 (SSR): /matches з пагінацією (?page=) і збереженням у comments.txt
-app.get("/matches", (req, res) => {
+app.get("/ssr/matches", (req, res) => {
   const h = React.createElement;
-  const allComments = readComments().reverse(); // Нові зверху
+  const allComments = readComments().reverse();
   const perPage = 3;
   const totalPages = Math.max(1, Math.ceil(allComments.length / perPage));
   const currentPage = Math.min(Math.max(1, parseInt(req.query.page, 10) || 1), totalPages);
-  const startIdx = (currentPage - 1) * perPage;
-  const pageComments = allComments.slice(startIdx, startIdx + perPage);
-
+  const pageComments = allComments.slice((currentPage - 1) * perPage, currentPage * perPage);
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const content = h(
-    React.Fragment,
-    null,
+    "section",
+    { className: "card" },
+    h("h1", null, `Коментарі (SSR, сторінка ${currentPage} із ${totalPages})`),
     h(
-      "section",
-      { className: "card" },
-      h("h1", null, "Матч-центр та коментарі (збереження у файлі)"),
-      h(
-        "p",
-        null,
-        `Поточний режим оформлення: ${isNightMode(req) ? "Нічний" : "Денний"} • Завантажено з server/data/comments.txt`
-      ),
-      h(
-        "form",
-        { action: "/matches/comment", method: "POST", style: { marginTop: "16px" } },
-        h(
-          "div",
-          { className: "form-group" },
-          h("label", { htmlFor: "author" }, "Ваше ім’я"),
-          h("input", {
-            type: "text",
-            id: "author",
-            name: "author",
-            required: true,
-            defaultValue: req.cookies.fh_user || ""
-          })
-        ),
-        h(
-          "div",
-          { className: "form-group" },
-          h("label", { htmlFor: "comment" }, "Коментар"),
-          h("textarea", { id: "comment", name: "comment", rows: 3, required: true })
-        ),
-        h("button", { type: "submit", className: "btn-primary" }, "Додати коментар")
+      "ul",
+      { style: { paddingLeft: "20px" } },
+      pageComments.map((item, idx) =>
+        h("li", { key: idx, style: { marginBottom: "10px" } }, h("strong", null, item.author + ": "), item.text)
       )
     ),
     h(
-      "section",
-      { className: "card", style: { marginTop: "20px" } },
-      h("h2", null, `Коментарі (сторінка ${currentPage} із ${totalPages})`),
-      h(
-        "ul",
-        { style: { paddingLeft: "20px" } },
-        pageComments.map((item, idx) =>
-          h("li", { key: idx, style: { marginBottom: "10px" } }, h("strong", null, item.author + ": "), item.text)
-        )
-      ),
-      h(
-        "div",
-        { className: "pagination" },
-        pageNumbers.map((num) =>
-          h(
-            "a",
-            {
-              key: num,
-              href: `/matches?page=${num}`,
-              className: num === currentPage ? "page-link active" : "page-link"
-            },
-            String(num)
-          )
+      "div",
+      { className: "pagination" },
+      pageNumbers.map((num) =>
+        h(
+          "a",
+          {
+            key: num,
+            href: `/ssr/matches?page=${num}`,
+            className: num === currentPage ? "page-link active" : "page-link"
+          },
+          String(num)
         )
       )
     )
   );
 
-  res.send(renderPage({ title: "FOOTBALL HUB — Матчі (SSR)", activeNav: "matches", req, reactContent: content }));
+  res.send(renderPage({ title: "FOOTBALL HUB — Коментарі (SSR)", activeNav: "matches", req, reactContent: content }));
 });
 
-app.post("/matches/comment", (req, res) => {
-  const author = (req.body.author || "Гість").replace(/[\r\n|]/g, " ").trim();
-  const comment = (req.body.comment || "").replace(/[\r\n|]/g, " ").trim();
-  if (comment) {
-    fs.appendFileSync(COMMENTS_FILE, `${author} | ${comment}\n`, "utf8");
-  }
-  res.redirect("/matches?page=1");
-});
-
-// СТОРІНКА 2 (SSR): /auth — реєстрація, вхід (bcryptjs) та cookies
 app.get("/auth", (req, res) => {
   const h = React.createElement;
   const user = req.cookies.fh_user;
@@ -252,14 +219,26 @@ app.get("/auth", (req, res) => {
         h("h1", null, `Вітаємо, ${user}!`),
         h("p", null, "Ви авторизовані через HTTP-cookie на локальному сервері."),
         h(
-          "form",
-          { action: "/auth/logout", method: "POST" },
-          h("button", { type: "submit", className: "btn-primary" }, "Вийти з акаунта")
+          "div",
+          { style: { display: "flex", gap: "12px", marginTop: "16px" } },
+          h("a", { href: "/", className: "btn-primary" }, "На головну"),
+          h(
+            "form",
+            { action: "/auth/logout", method: "POST" },
+            h("button", { type: "submit", className: "btn-primary", style: { backgroundColor: "#dc2626" } }, "Вийти")
+          )
         )
       )
     : h(
         "div",
-        { className: "dashboard-grid" },
+        {
+          style: {
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "20px",
+            alignItems: "stretch"
+          }
+        },
         h(
           "section",
           { className: "card" },
@@ -268,46 +247,26 @@ app.get("/auth", (req, res) => {
           h(
             "form",
             { action: "/auth/login", method: "POST" },
-            h(
-              "div",
-              { className: "form-group" },
-              h("label", { htmlFor: "login-email" }, "Email"),
-              h("input", { type: "email", id: "login-email", name: "email", required: true })
-            ),
-            h(
-              "div",
-              { className: "form-group" },
-              h("label", { htmlFor: "login-pass" }, "Пароль"),
-              h("input", { type: "password", id: "login-pass", name: "password", required: true })
-            ),
+            h("div", { className: "form-group" }, h("label", { htmlFor: "login-email" }, "Email"), h("input", { type: "email", id: "login-email", name: "email", required: true })),
+            h("div", { className: "form-group" }, h("label", { htmlFor: "login-pass" }, "Пароль"), h("input", { type: "password", id: "login-pass", name: "password", required: true })),
             h("button", { type: "submit", className: "btn-primary" }, "Увійти")
           )
         ),
         h(
           "section",
           { className: "card" },
-          h("h2", null, "Реєстрація нового користувача"),
+          h("h1", null, "Реєстрація"),
           h(
             "form",
             { action: "/auth/register", method: "POST" },
-            h(
-              "div",
-              { className: "form-group" },
-              h("label", { htmlFor: "reg-email" }, "Email"),
-              h("input", { type: "email", id: "reg-email", name: "email", required: true })
-            ),
-            h(
-              "div",
-              { className: "form-group" },
-              h("label", { htmlFor: "reg-pass" }, "Пароль"),
-              h("input", { type: "password", id: "reg-pass", name: "password", required: true })
-            ),
+            h("div", { className: "form-group" }, h("label", { htmlFor: "reg-email" }, "Email"), h("input", { type: "email", id: "reg-email", name: "email", required: true })),
+            h("div", { className: "form-group" }, h("label", { htmlFor: "reg-pass" }, "Пароль"), h("input", { type: "password", id: "reg-pass", name: "password", required: true })),
             h("button", { type: "submit", className: "btn-primary" }, "Зареєструватися")
           )
         )
       );
 
-  res.send(renderPage({ title: "FOOTBALL HUB — Авторизація (SSR)", activeNav: "auth", req, reactContent: content }));
+  res.send(renderPage({ title: "FOOTBALL HUB — Авторизація", activeNav: "auth", req, reactContent: content }));
 });
 
 app.post("/auth/register", async (req, res) => {
@@ -346,6 +305,10 @@ app.post("/auth/logout", (req, res) => {
   res.redirect("/auth");
 });
 
+app.use((req, res) => {
+  res.sendFile(path.join(CLIENT_DIST, "index.html"));
+});
+
 app.listen(PORT, () => {
-  console.log(`FOOTBALL HUB server running at http://localhost:${PORT}`);
+  console.log(`FOOTBALL HUB running at http://localhost:${PORT}`);
 });

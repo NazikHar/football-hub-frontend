@@ -393,3 +393,13 @@ body.night-theme textarea {
   border-color: #16a34a;
   font-weight: 700;
 }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.container {
+  flex: 1;
+}
