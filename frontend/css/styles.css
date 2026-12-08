@@ -351,3 +351,45 @@ input.input-valid {
   color: #166534;
   border: 1px solid #bbf7d0;
 }
+
+/* Нічна тема (Лаб 5: залежність від часу доби або cookie) */
+body.night-theme {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+body.night-theme .card {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.night-theme input,
+body.night-theme select,
+body.night-theme textarea {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+.pagination {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  align-items: center;
+}
+
+.page-link {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.page-link.active {
+  background-color: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+  font-weight: 700;
+}
