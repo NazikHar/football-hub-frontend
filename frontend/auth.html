@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOOTBALL HUB — Авторизація</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header id="main-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="img/logo.svg" alt="Логотип FOOTBALL HUB" width="36" height="36">
+        <span>FOOTBALL HUB</span>
+      </a>
+      <nav aria-label="Головна навігація">
+        <ul class="nav-list">
+          <li><a href="index.html">Головна</a></li>
+          <li><a href="matches.html">Матчі</a></li>
+          <li><a href="tournaments.html">Турніри</a></li>
+          <li><a href="auth.html" aria-current="page">Увійти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" style="max-width: 520px; margin: 32px auto;" aria-labelledby="auth-heading">
+      <h1 id="auth-heading">Вхід до кабінету вболівальника</h1>
+      <form id="auth-form" action="#" method="post">
+        <div class="form-group">
+          <label for="login-email">Email (логін)</label>
+          <input type="email" id="login-email" name="email" required placeholder="user@footballhub.ua">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Пароль</label>
+          <input type="password" id="login-password" name="password" required placeholder="Введіть пароль">
+        </div>
+        <div class="form-group">
+          <label for="fav-league">Улюблений турнір</label>
+          <select id="fav-league" name="league">
+            <option value="ucl">Ліга чемпіонів УЄФА</option>
+            <option value="epl">Англійська Прем'єр-ліга</option>
+            <option value="upl">Українська Прем'єр-ліга</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Увійти</button>
+      </form>
+    </section>
+  </main>
+
+  <footer id="main-footer">
+    <p>&copy; 2026 FOOTBALL HUB</p>
+  </footer>
+</body>
+</html>

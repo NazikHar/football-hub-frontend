@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOOTBALL HUB — Турніри</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header id="main-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="img/logo.svg" alt="Логотип FOOTBALL HUB" width="36" height="36">
+        <span>FOOTBALL HUB</span>
+      </a>
+      <nav aria-label="Головна навігація">
+        <ul class="nav-list">
+          <li><a href="index.html">Головна</a></li>
+          <li><a href="matches.html">Матчі</a></li>
+          <li><a href="tournaments.html" aria-current="page">Турніри</a></li>
+          <li><a href="auth.html">Увійти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" style="margin-top: 24px;" aria-labelledby="table-heading">
+      <h1 id="table-heading">Турнірна таблиця</h1>
+      <table class="data-table">
+        <caption>Поточне положення команд у лізі</caption>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Команда</th>
+            <th>Ігри</th>
+            <th>Перемоги</th>
+            <th>Нічиї</th>
+            <th>Поразки</th>
+            <th>Очки</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Арсенал</td><td>20</td><td>14</td><td>4</td><td>2</td><td>46</td></tr>
+          <tr><td>2</td><td>Манчестер Сіті</td><td>20</td><td>13</td><td>5</td><td>2</td><td>44</td></tr>
+          <tr><td>3</td><td>Ліверпуль</td><td>20</td><td>12</td><td>5</td><td>3</td><td>41</td></tr>
+          <tr><td>4</td><td>Челсі</td><td>20</td><td>10</td><td>6</td><td>4</td><td>36</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" style="margin-top: 20px;" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Правила розподілу місць</h2>
+      <ul>
+        <li>За перемогу нараховується 3 очки, за нічию — 1 очко.</li>
+        <li>За рівності очок враховується різниця забитих і пропущених м’ячів.</li>
+        <li>Перші чотири команди кваліфікуються до Ліги чемпіонів УЄФА.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="main-footer">
+    <p>&copy; 2026 FOOTBALL HUB</p>
+  </footer>
+</body>
+</html>

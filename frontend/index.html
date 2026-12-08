@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOOTBALL HUB — Головна</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body id="top">
+  <header id="main-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="img/logo.svg" alt="Логотип FOOTBALL HUB" width="36" height="36">
+        <span>FOOTBALL HUB</span>
+      </a>
+      <nav aria-label="Головна навігація">
+        <ul class="nav-list">
+          <li><a href="index.html" aria-current="page">Головна</a></li>
+          <li><a href="matches.html">Матчі</a></li>
+          <li><a href="tournaments.html">Турніри</a></li>
+          <li><a href="auth.html">Увійти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="hero-banner" aria-labelledby="hero-title">
+      <h1 id="hero-title">ТВІЙ ФУТБОЛ. ТВОЯ АНАЛІТИКА.</h1>
+      <p class="lead-text">Огляди ключових матчів, оперативні результати та статистика провідних ліг в одному місці.</p>
+      <a href="tournaments.html" class="btn-primary">ДОСЛІДЖУВАТИ</a>
+    </section>
+
+    <section aria-labelledby="news-heading">
+      <h2 id="news-heading">Останні новини та відеоогляди</h2>
+      <div class="news-grid">
+        <article class="card">
+          <img src="img/news-ucl.svg" alt="Ліга чемпіонів УЄФА">
+          <h3>Ліга чемпіонів: підсумки туру</h3>
+          <p>Розбір тактичних рішень та найкращі голи тижня.</p>
+        </article>
+        <article class="card">
+          <img src="img/news-epl.svg" alt="Англійська Прем'єр-ліга">
+          <h3>АПЛ: боротьба за чемпіонство</h3>
+          <p>Аналіз шансів Арсенала та Манчестер Сіті у фінішному спурті.</p>
+        </article>
+        <article class="card">
+          <img src="img/hero-stadium.svg" alt="Огляд стадіонів України">
+          <h3>Класичне дербі: Шахтар — Динамо</h3>
+          <p>Детальний огляд ключових моментів поєдинку.</p>
+        </article>
+        <article class="card">
+          <img src="img/news-ucl.svg" alt="Рейтинг бомбардирів">
+          <h3>Топ-бомбардири сезону</h3>
+          <p>Оновлена статистика результативності провідних форвардів.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="card match-card" aria-labelledby="live-heading">
+        <span class="live-badge" role="status" aria-label="Прямий ефір">LIVE</span>
+        <h2 id="live-heading">Матч-центр</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Господарі</th>
+              <th>Рахунок</th>
+              <th>Гості</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Шахтар</td><td>2 : 1</td><td>Динамо</td></tr>
+            <tr><td>Арсенал</td><td>0 : 0</td><td>Ман Сіті</td></tr>
+            <tr><td>Реал Мадрид</td><td>3 : 0</td><td>Барселона</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Швидка навігація по полю (карта посилань)</h3>
+        <img src="img/pitch-map.svg" alt="Інтерактивна карта розділів порталу" usemap="#pitch-map" width="600" height="220">
+        <map name="pitch-map">
+          <area shape="rect" coords="0,0,200,220" href="matches.html" alt="Перейти до матчів">
+          <area shape="rect" coords="201,0,400,220" href="tournaments.html" alt="Перейти до турнірів">
+          <area shape="rect" coords="401,0,600,220" href="auth.html" alt="Перейти до кабінету">
+        </map>
+      </section>
+
+      <aside class="sidebar-stack" aria-label="Інтерактив та таблиця лідерів">
+        <section class="card" aria-labelledby="vote-heading">
+          <h2 id="vote-heading">Голосування місяця</h2>
+          <form action="#" method="post">
+            <div class="form-group">
+              <label><input type="radio" name="player" value="a" required> Гравець А</label>
+              <label><input type="radio" name="player" value="b"> Гравець Б</label>
+              <label><input type="radio" name="player" value="v"> Гравець В</label>
+            </div>
+            <button type="submit" class="btn-primary">Голосувати</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="top-leagues-heading">
+          <h2 id="top-leagues-heading">Топ ліги (лідери)</h2>
+          <ol>
+            <li>Команда X — 45 очок</li>
+            <li>Команда Y — 42 очки</li>
+            <li>Команда Z — 39 очок</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <a href="#top" class="scroll-top-btn" aria-label="Повернутися вгору">↑ Вгору</a>
+
+  <footer id="main-footer">
+    <p>&copy; 2026 FOOTBALL HUB — Навчальний проєкт, група КМ-41.</p>
+  </footer>
+</body>
+</html>

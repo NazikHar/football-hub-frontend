@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOOTBALL HUB — Матчі</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header id="main-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <img src="img/logo.svg" alt="Логотип FOOTBALL HUB" width="36" height="36">
+        <span>FOOTBALL HUB</span>
+      </a>
+      <nav aria-label="Головна навігація">
+        <ul class="nav-list">
+          <li><a href="index.html">Головна</a></li>
+          <li><a href="matches.html" aria-current="page">Матчі</a></li>
+          <li><a href="tournaments.html">Турніри</a></li>
+          <li><a href="auth.html">Увійти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="card clearfix" style="margin-top: 24px;">
+      <h1>Огляд матчу: Шахтар — Динамо (2:1)</h1>
+      <img src="img/hero-stadium.svg" alt="Стадіон під час матчу" class="article-thumb">
+      <p>Напружене протистояння завершилося мінімальною перемогою господарів. Обидві команди продемонстрували високий пресинг і швидкі переходи з оборони в атаку.</p>
+      <h2>Хронологія ключових подій</h2>
+      <ol>
+        <li>18’ — Гол господарів після флангового прострілу.</li>
+        <li>54’ — Гості зрівнюють рахунок зі стандарту.</li>
+        <li>81’ — Вирішальний м’яч після швидкої контратаки.</li>
+      </ol>
+    </article>
+
+    <section class="card" style="margin-top: 20px;" aria-labelledby="comment-heading">
+      <h2 id="comment-heading">Залишити коментар до матчу</h2>
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="comment-author">Ваше ім’я</label>
+          <input type="text" id="comment-author" name="author" required placeholder="Наприклад, Назар">
+        </div>
+        <div class="form-group">
+          <label for="comment-team">Кого підтримуєте?</label>
+          <select id="comment-team" name="team">
+            <option value="shakhtar">Шахтар</option>
+            <option value="dynamo">Динамо</option>
+            <option value="neutral">Нейтральний вболівальник</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comment-body">Текст коментаря</label>
+          <textarea id="comment-body" name="comment" rows="4" required placeholder="Поділіться враженнями про гру..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Надіслати</button>
+      </form>
+    </section>
+  </main>
+
+  <footer id="main-footer">
+    <p>&copy; 2026 FOOTBALL HUB</p>
+  </footer>
+</body>
+</html>
